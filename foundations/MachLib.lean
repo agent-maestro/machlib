@@ -663,6 +663,12 @@ import MachLib.CertCheck.Rules
 import MachLib.CertCheck.Cover
 import MachLib.CertCheck.Specimen
 import MachLib.CertCheck.ThermalSettle
+import MachLib.CertCheck.Recip
+import MachLib.CertCheck.RecipN
+import MachLib.CertCheck.RecipNSound
+import MachLib.CertCheck.ExpUnitN
+import MachLib.CertCheck.ExpWalk
+import MachLib.CertCheck.ExpWalkSound
 import MachLib.AntiWindupPITracking
 import MachLib.CoreModel
 import MachLib.EMLToC
