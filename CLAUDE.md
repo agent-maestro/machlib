@@ -490,6 +490,15 @@ Read the module docstrings; this is a pointer. Four things a reader needs first:
   one theorem over many words slows and grows (65,536 words: 50 s, 9 GB), and each decided theorem keeps about 22 MB,
   so decide about 180 words per theorem in files of 128; plain `decide` on `2^1019`-sized `Int`s overflows the
   elaborator's recursion -- use `decide +kernel`.
+- **L1b, the RTL's exp unit (2026-12-04, same branch; LC5).** `ExpUnitN` is `eml_exp_unit`'s twin as `Nat` patterns
+  (its two tables packed into one literal each), equal to the twin on all 16,777,216 words by hash. `ExpWalk` checks
+  a run of words carrying an enclosure of `exp`: ExpBounds' squarings once at the first word and once for
+  `exp(2^-16)`, then one floored and one ceiled product per word (`exp_add`); `ExpWalkSound` proves it (`walkR_sound`).
+  `tools/certcheck/exp_runs.py` GENERATES 39 run files over the 19 segments where the covering contracts are constant
+  (2.0 CPU-min), `ExpRuns.lean` (the ten exp contracts, 44 axioms, all among the certificate's 45) and
+  `RtlCertificate.lean`: `thermal_settle_certificate_rtl`, the certificate for the RTL's two modules with NO module
+  hypothesis. The contracts' bounds are the measured suprema rounded up to binary64: the tightest word (-31809)
+  clears by 8.3e-17 of its bound, so enclosures must be far tighter than an ulp -- these are about 2^-131.
 
 ## The one-query residue was false (2026-11-16)
 
