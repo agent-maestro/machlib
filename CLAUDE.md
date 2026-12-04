@@ -7,8 +7,8 @@ machine-checked theorems rather than on prose.
 ## Architecture
 
 Everything of substance is under **`foundations/`** (the repo root is docs, evidence, and site
-material). `foundations/MachLib/` holds **1 093 `.lean` files** (818 top-level + 275 in subdirectories) /
-**261 665 lines**, re-exported through the aggregator
+material). `foundations/MachLib/` holds **1 099 `.lean` files** (818 top-level + 281 in subdirectories) /
+**264 203 lines**, re-exported through the aggregator
 **`foundations/MachLib.lean`** — a module not reachable from there is **invisible to
 `lake build` and to every gate**, which is the single most common way to ship dead work.
 
@@ -24,16 +24,16 @@ python3 tools/theorem_ledger/ledger.py --check theorem_ledger.json # is that led
 
 It reads the environment `AxiomLedger.lean` checks (`import MachLib`, `import MachLib.FPGrounding`), takes
 every theorem's `#print axioms` footprint (`Lean.collectAxioms`) and classifies it against that file's LIVE
-`trustedFootprint` and `knownAxioms`. Measured 2026-10-30, after the fixed-point network lemmas (see "Fixed-point forward error over integer words" below); `conditional` last moved on 2026-10-27, with the implicit-function repair and the owner's admission of
+`trustedFootprint` and `knownAxioms`. Measured 2026-12-04, after Forge's certificate checker (see "Forge's certificate checker: `CertCheck`" below; 201 theorems, every one approved-policy), and before that 2026-10-30, after the fixed-point network lemmas; `conditional` last moved on 2026-10-27, with the implicit-function repair and the owner's admission of
 the bivariate-derivative and `floor` axioms (see "The implicit-function axiom was false" below):
 
 | count | value | meaning |
 |---|---|---|
-| declarations | **12 568** | non-auxiliary declarations, every kind, in MachLib's own modules |
-| theorems | **9 561** | = approved-policy + conditional + unchecked |
-| kernel-checked | **9 560** | no `sorryAx`, no compiler trust, only declared axioms |
-| axiom-audited | **9 560** | footprint computed and classified (= kernel-checked by construction) |
-| approved-policy | **9 453** | every axiom in the footprint is in `trustedFootprint` |
+| declarations | **12 941** | non-auxiliary declarations, every kind, in MachLib's own modules |
+| theorems | **9 762** | = approved-policy + conditional + unchecked |
+| kernel-checked | **9 761** | no `sorryAx`, no compiler trust, only declared axioms |
+| axiom-audited | **9 761** | footprint computed and classified (= kernel-checked by construction) |
+| approved-policy | **9 654** | every axiom in the footprint is in `trustedFootprint` |
 | conditional | **107** | on declared axioms outside it, named per theorem (mostly `eml_tree_analytic_on_interval`, `HasDerivAt_sqrt`, the decimal `log`/`exp` bounds, `pi_upper_bound`) |
 | unchecked | **1** | `halve_in_unit_sorry`, the allowlisted `sorryAx` |
 
@@ -461,6 +461,24 @@ trusted); conditional 126 -> 107.
   takes about 75 s and 10 GB under `tools/capped_lean.sh`. `false` proves nothing. It cannot terminate at `T = 0` when a
   kink line crosses the box, because the line never resolves: prove that case directly.
 
+## Forge's certificate checker: `CertCheck` (2026-12-04, branch `lc-thermal-settle`)
+
+`MachLib/CertCheck/` re-decides Forge's piecewise fixed-point error certificate for thermal_settle (Forge's
+`docs/platforms/LEAN_CHECKER_PLAN.md`, RULINGS LC1/LC2): a computable checker (`Core`), its soundness (`Rules`, `Cover`),
+`exp` bounded by computation (`ExpBounds`), a specimen (`Specimen`), and the certificate as data (`ThermalSettle`).
+Read the module docstrings; this is a pointer. Four things a reader needs first:
+- **`ThermalSettle.lean` is GENERATED** by Forge's `tools/scripts/kernel_certificate_lean.py` and pinned there by sha256.
+  Never edit it; regenerate. Its 94 `decide +kernel` theorems re-run on every `lake build` (about 5 s, 1.7 GB).
+- **Numbers are `Int`s at scale `2^-1088`**, because a certificate's `neg` steps claim `5e-324 = 2^-1074`; a coarser
+  scale reads them rounded. `exp` is 128 squarings of the tangent line (`one_add_le_exp_of_mvt`, not the axiom
+  `one_add_le_exp`, which Forge's policy does not admit), not a series.
+- **The specimen rests on `sup_exists`** (through `archimedean`): fine here, but Forge's axiom policy does not register
+  it, so Forge reads the specimen BLOCKED. The main theorem's 45 axioms read CONDITIONAL, clean there.
+- **Traps met:** `cases h` on `some (sqHi 128 _) = some h` hits max recursion (it unfolds the squarings; use
+  `Option.some.inj`); a long list literal (hundreds of `Int`s) times out in ELABORATION (`synthesize pending MVars`),
+  so pack data into one `Nat` literal and unpack it in the kernel; a control built one unit below an upper bound of a
+  requirement can be rightly ACCEPTED -- build controls below a LOWER bound.
+
 ## The one-query residue was false (2026-11-16)
 
 - **`OneQueryLevelSetResidue` sat in the open column and was false.** Its bounded half asked EVERY one-query term for a
@@ -524,7 +542,7 @@ authoritative claim inventory is **`foundations/docs/what_is_proven.md`**.
 
 ```bash
 cd foundations
-lake build                                     # 834 jobs, ~3 s warm
+lake build                                     # 840 jobs, ~3 s warm
 bash scripts/check_aggregator.sh               # every module reachable
 bash scripts/check_consistency_model.sh        # flagship closure has an external ℤ-model
 bash scripts/check_discovered_compiles.sh 4    # every Forge @verify file on disk still compiles (~1 min)
@@ -715,7 +733,7 @@ behind it is missing — registration is still a human act.
   `lake build MachLib.Foo` first or `#print axioms` will report unknown constants.
 - **A new module must be REACHABLE from `MachLib.lean`** or it is never built and never gated.
   Being imported by a sibling is **not** enough — an island of mutually-importing modules is
-  unreachable. `check_aggregator.sh` does a real transitive closure (**828 of 1093 reachable**).
+  unreachable. `check_aggregator.sh` does a real transitive closure (**834 of 1099 reachable**).
 - **`open Real` shadows `max`** — write `Nat.max`, and feed `omega` the `Nat.le_max_*` lemmas.
 - **`set`, `linarith`, `ring` do not exist here.** Use `mach_ring` / `mach_mpoly`.
 - **`by_contra` does not exist here either** — reach for the contrapositive lemma instead
@@ -1049,7 +1067,7 @@ Lean `v4.32.2`, branch `poly-euclid-spine` (`master` is fast-forwarded to it on 
 proves it conducts a failure to its own exit code; the run prints its own gate count). Do **not** assemble a `{ gate1; gate2; … }` block by hand — such a block exits with its
 *last* command's status, which reported `exit 0` over a failing claim audit on 2026-08-30. Same
 disease as `gate | tail` reading `tail`'s status, one level up. The aggregator prints its own coverage on every
-run (**828 of 1 093 modules reachable, 12 documented unreachable** as of 2026-11-16); quote it from
+run (**834 of 1 099 modules reachable, 12 documented unreachable** as of 2026-11-16); quote it from
 the run, not from here. `sorryAx`: 1, allowlisted.
 **202 axioms pinned** — 243 across the whole 2026-08 EML arc, including the `S > 0` repair and
 the entire depth/decay programme below, then thirteen added on 2026-09-14 (`real_fpfinite`, `real_round_finite`,
