@@ -22,3 +22,15 @@ artifacts/machsig_stmt_raw.tsv
 artifacts/machsig_stmt.err
 artifacts/machsig_stability_cases.jsonl
 artifacts/machsig_signatures.jsonl
+
+# L1a's kernel runs (Forge's RULINGS LC4): MachLib/CertCheck/RecipRuns/ (256 files) and RecipRuns.lean, 6.1 MB, written
+# by `python3 tools/certcheck/recip_runs.py` (`--check` verifies them). The generator is the artifact, the runs its
+# output -- as for the MachSig census above. Out of the default build (nothing in MachLib.lean imports them); checking
+# them took 68.6 CPU-minutes (8.0 min wall, 8 files at a time, 3.45 GB per process at most) on 2026-12-04.
+MachLib/CertCheck/RecipRuns/
+MachLib/CertCheck/RecipRuns.lean
+# L1b's (LC5): MachLib/CertCheck/ExpRuns/ (39 files), ExpRuns.lean and RtlCertificate.lean, 12 MB, written by
+# `python3 tools/certcheck/exp_runs.py`. Checking the 39 run files took 2.0 CPU-minutes (2026-12-04).
+MachLib/CertCheck/ExpRuns/
+MachLib/CertCheck/ExpRuns.lean
+MachLib/CertCheck/RtlCertificate.lean

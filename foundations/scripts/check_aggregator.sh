@@ -65,6 +65,15 @@ import os, re, sys, glob
 #    guard and is now wired into CI; closerate.sh remains a manual sweep.
 EXCLUDED_PREFIXES = ("MachLib.Discovered.",)
 
+# ── L1's KERNEL RUNS are generated, ignored by git and OUTSIDE the default build by ruling (Forge's RULINGS LC4,
+#    LC5, 2026-12-04): `tools/certcheck/recip_runs.py` and `exp_runs.py` write them (RecipRuns/ 256 files,
+#    ExpRuns/ 39, the three top files) and their `--check` holds the files to the generator; building them costs
+#    about 70 CPU-minutes, checked once and again when a module changes. The library they rest on (RecipN,
+#    RecipNSound, ExpUnitN, ExpWalk, ExpWalkSound) IS in the aggregator. Excluded by exact name and prefix, so a
+#    clean checkout (which has none of them) and a machine that generated them read the same.
+GENERATED_RUNS = ("MachLib.CertCheck.RecipRuns", "MachLib.CertCheck.ExpRuns", "MachLib.CertCheck.RtlCertificate")
+GENERATED_PREFIXES = ("MachLib.CertCheck.RecipRuns.", "MachLib.CertCheck.ExpRuns.")
+
 # ── Unreachable modules known at the 2026-08-10 audit. All BUILD; none
 #    contains a real `sorry` (every `sorry` match under these paths was
 #    checked individually and is prose in a docstring).
@@ -184,6 +193,7 @@ while stack:
 new = sorted(
     m for m in set(files) - seen
     if not m.startswith(EXCLUDED_PREFIXES) and m not in KNOWN_UNREACHABLE
+    and m not in GENERATED_RUNS and not m.startswith(GENERATED_PREFIXES)
 )
 
 if new:
