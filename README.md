@@ -210,19 +210,19 @@ not a count of proved results). Measured 2026-10-27:
 
 | figure | value | source |
 |---|---|---|
-| declarations in the checked environment | 13 037 | `python3 tools/theorem_ledger/ledger.py` |
-| theorems | 9 788 | the same command: approved-policy + conditional + unchecked |
-| kernel-checked theorems | 9 787 | no `sorryAx`, no compiler trust, only declared axioms |
-| axiom-audited theorems | 9 787 | footprint computed and classified against the policy |
-| approved-policy proofs | 9 680 | every axiom in the footprint is in `trustedFootprint` |
+| declarations in the checked environment | 13 094 | `python3 tools/theorem_ledger/ledger.py` |
+| theorems | 9 809 | the same command: approved-policy + conditional + unchecked |
+| kernel-checked theorems | 9 808 | no `sorryAx`, no compiler trust, only declared axioms |
+| axiom-audited theorems | 9 808 | footprint computed and classified against the policy |
+| approved-policy proofs | 9 701 | every axiom in the footprint is in `trustedFootprint` |
 | conditional proofs | 107 | proved on declared axioms outside `trustedFootprint`, each named in the ledger |
 | unchecked theorems | 1 | the allowlisted `sorryAx` (`halve_in_unit_sorry`) |
 | Forge `@verify` corpus files, outside the checked environment | 253 | the same command; files only, none of their theorems is counted |
-| `.lean` files under `MachLib/` | 1 105 | `git ls-files -- MachLib \| grep -c '\.lean$'` |
+| `.lean` files under `MachLib/` | 1 106 | `git ls-files -- MachLib \| grep -c '\.lean$'` |
 | axioms pinned by the ledger | 202 | `lake env lean AxiomLedger.lean` |
 | trusted axioms, all accounted for | 154 | `AXIOM_MANIFEST.md` |
 | obligations ledger | 25 rows, 6 open rows, 3 distinct open obligations | `tools/check_obligations.sh` |
-| modules reachable from the aggregator | 840 of 1 105 | `scripts/check_aggregator.sh` |
+| modules reachable from the aggregator | 841 of 1 106 | `scripts/check_aggregator.sh` |
 
 ## What this does not claim
 

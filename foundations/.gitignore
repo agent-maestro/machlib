@@ -34,3 +34,12 @@ MachLib/CertCheck/RecipRuns.lean
 MachLib/CertCheck/ExpRuns/
 MachLib/CertCheck/ExpRuns.lean
 MachLib/CertCheck/RtlCertificate.lean
+# LC7's corpus instances (Forge's RULINGS LC7, 2026-12-07): MachLib/CertCheck/Corpus/ (86 files) and CorpusAll.lean,
+# 944 KB, written by Forge's `tools/scripts/kernel_certificate_corpus_lean.py` from Forge's committed certificate files
+# (`check` holds them byte for byte). Out of the default build: 992 of their 1,422 theorems are controls (each a
+# wrong claim, refused), which the theorem ledger would count. Deciding all 86 took 1.2 CPU-minutes (2.4 GB per
+# process at most); Forge's verdict record (`kernel_certificate_corpus_verdict.py run`) re-decides them and binds
+# each instance's sha256.
+# The checker they instantiate, CertCheck/Corpus.lean, IS in the aggregator.
+MachLib/CertCheck/Corpus/
+MachLib/CertCheck/CorpusAll.lean

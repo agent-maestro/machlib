@@ -71,8 +71,12 @@ EXCLUDED_PREFIXES = ("MachLib.Discovered.",)
 #    about 70 CPU-minutes, checked once and again when a module changes. The library they rest on (RecipN,
 #    RecipNSound, ExpUnitN, ExpWalk, ExpWalkSound) IS in the aggregator. Excluded by exact name and prefix, so a
 #    clean checkout (which has none of them) and a machine that generated them read the same.
-GENERATED_RUNS = ("MachLib.CertCheck.RecipRuns", "MachLib.CertCheck.ExpRuns", "MachLib.CertCheck.RtlCertificate")
-GENERATED_PREFIXES = ("MachLib.CertCheck.RecipRuns.", "MachLib.CertCheck.ExpRuns.")
+#    LC7 (2026-12-07): the corpus instances (Corpus/ 86 files, CorpusAll) likewise, written by Forge from its
+#    certificate files; 992 of their 1,422 theorems are controls (wrong claims refused) the ledger would count.
+#    The checker, CertCheck.Corpus, IS in the aggregator (the prefix ends in a dot, so it is not excluded).
+GENERATED_RUNS = ("MachLib.CertCheck.RecipRuns", "MachLib.CertCheck.ExpRuns", "MachLib.CertCheck.RtlCertificate",
+                  "MachLib.CertCheck.CorpusAll")
+GENERATED_PREFIXES = ("MachLib.CertCheck.RecipRuns.", "MachLib.CertCheck.ExpRuns.", "MachLib.CertCheck.Corpus.")
 
 # ── Unreachable modules known at the 2026-08-10 audit. All BUILD; none
 #    contains a real `sorry` (every `sorry` match under these paths was
