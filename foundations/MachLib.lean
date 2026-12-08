@@ -670,6 +670,7 @@ import MachLib.CertCheck.ExpUnitN
 import MachLib.CertCheck.ExpWalk
 import MachLib.CertCheck.ExpWalkSound
 import MachLib.CertCheck.Corpus
+import MachLib.CertCheck.CorpusQ
 import MachLib.AntiWindupPITracking
 import MachLib.CoreModel
 import MachLib.EMLToC
